@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Créer votre compte — Application Chants</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+  :root{
+    --bg-cream: #EEEDF0;
+    --navy: #201F3E;
+    --white: #FFFFFF;
+    --line: #E2DFD0;
+    --gray-text: #7A7A78;
+    --green: #2fbe87;
+    --green-dark: #24A874;
+    --red: #DC4B3F;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  body{
+    font-family:'Poppins', sans-serif;
+    background: var(--white);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+  }
+
+  .card{
+    width:100%;
+    max-width:300px;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .icon-circle{
+    color: black;
+    display:flex; align-items:center; justify-content:center;
+    font-size:24px;
+    align-self:center;
+    margin-bottom: 4px;
+  }
+
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-weight:700;
+    font-size:18px;
+    color: black;
+    text-align:center;
+  }
+
+  .subtitle{
+    font-size:10px;
+    color: var(--gray-text);
+    text-align:center;
+    margin-bottom: 14px;
+  }
+  .subtitle strong{ color: var(--navy); }
+
+  .form-group{ display:flex; flex-direction:column; gap:2px; }
+
+  label{ font-size:11.5px; font-weight:600; color: black; }
+
+  input{
+    border: none;
+    border-radius:4px;
+    padding:9px 14px;
+    font-family:'Poppins', sans-serif;
+    font-size:12px;
+    color: var(--navy);
+    background: var(--bg-cream);
+    outline:none;
+    transition: border-color 0.15s ease;
+  }
+
+  .numero-group{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    background: var(--bg-cream);
+    border-radius:4px;
+    padding:0 12px;
+  }
+  .numero-indicatif{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding: 9px;
+    border-right:3px solid white;
+    padding-right:12px;
+  }
+  .numero-indicatif img{
+    width:18px;
+    height:13px;
+    object-fit:cover;
+    border-radius:2px;
+  }
+  .numero-indicatif span{
+    font-size:12px;
+    color: black;
+    font-weight:600;
+  }
+  .numero-group input{
+    background:transparent;
+    padding:9px;
+    flex:1;
+    min-width:0;
+  }
+
+  .champ-statut{
+    font-size:10.5px;
+    margin-top:2px;
+    display:none;
+  }
+  .champ-statut.visible{ display:block; }
+  .champ-statut.ok{ color: var(--green-dark); }
+  .champ-statut.ko{ color: var(--red); }
+  .champ-statut.chargement{ color: var(--gray-text); }
+
+  .pin-group{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+  }
+  .pin-box{
+    width:48px;
+    height:48px;
+    flex:none;
+    text-align:center;
+    font-size:18px;
+    font-weight:600;
+    padding:0;
+  }
+
+  .step-header{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom: 4px;
+  }
+  .btn-retour{
+    background:none;
+    border:none;
+    cursor:pointer;
+    font-size:16px;
+    color: var(--navy);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:4px;
+    flex:none;
+  }
+  .btn-retour:hover{ color: var(--green-dark); }
+
+  .step-title{
+    text-align:center;
+    font-size:16px;
+    font-weight:700;
+    color: black;
+    flex:1;
+    margin:0;
+  }
+  .step-subtitle{
+    text-align:center;
+    font-size:11px;
+    color: var(--gray-text);
+    margin-bottom: 10px;
+  }
+  .step-subtitle strong{
+    color: var(--navy);
+  }
+
+  .step{ display:flex; flex-direction:column; gap:12px; }
+  .step.hidden{ display:none; }
+
+  .message{
+    font-size:12px;
+    padding:10px 14px;
+    border-radius:4px;
+    display:none;
+  }
+  .message.visible{ display:block; }
+  .message.erreur{ background: rgba(220,75,63,0.1); color: var(--red); }
+  .message.succes{ background: rgba(47,190,134,0.12); color: var(--green-dark); }
+
+  button.btn-confirm{
+    border:none;
+    border-radius:30px;
+    padding:9px;
+    font-family:'Poppins', sans-serif;
+    font-size:11px;
+    font-weight:600;
+    margin-top: 8px;
+    color:#fff;
+    background: rgb(43, 145, 82);
+    cursor:pointer;
+    transition: background 0.2s ease, transform 0.15s ease;
+  }
+  button.btn-confirm:hover{ background: var(--green-dark); transform: translateY(-1px); }
+  button.btn-confirm:disabled{ opacity:0.5; cursor:not-allowed; transform:none; }
+</style>
+</head>
+<body>
+
+  <div class="card" id="card">
+    <div class="icon-circle"><i class="fa-solid fa-user-plus"></i></div>
+    <h1 id="titrePrincipal">Créer votre compte</h1>
+    <p class="subtitle" id="sousTitrePrincipal">Complétez vos informations pour finaliser votre inscription.</p>
+
+    <!-- Affiché si le lien est invalide/expiré, avant même d'afficher le formulaire -->
+    <p class="message erreur" id="messageLienInvalide"></p>
+
+    <form id="formInscription" style="display:flex; flex-direction:column; gap:6px;">
+
+      <!-- ETAPE 1 : informations (email en lecture seule, venant de l'invitation) -->
+      <div class="step hidden" id="etape1">
+        <div class="form-group">
+          <label>Adresse email</label>
+          <input type="email" id="emailAffiche1" disabled>
+        </div>
+
+        <div class="form-group">
+          <label for="nom">Nom</label>
+          <input type="text" id="nom" required>
+        </div>
+        <div class="form-group">
+          <label for="prenom">Prénom(s)</label>
+          <input type="text" id="prenom" required>
+        </div>
+
+        <div class="form-group">
+          <label for="numero">Numéro</label>
+          <div class="numero-group">
+            <div class="numero-indicatif">
+              <img src="https://flagcdn.com/w40/mg.png" alt="Madagascar">
+              <span>+261</span>
+            </div>
+            <input type="tel" id="numero" inputmode="numeric" maxlength="10" placeholder="34 00 000 000">
+          </div>
+          <p class="champ-statut" id="statutNumero"></p>
+        </div>
+
+        <p class="message erreur" id="messageErreur1"></p>
+
+        <button type="button" class="btn-confirm" id="btnSuivant">Suivant</button>
+      </div>
+
+      <!-- ETAPE 2 : code PIN -->
+      <div class="step hidden" id="etape3">
+        <div class="step-header">
+          <button type="button" class="btn-retour" id="btnRetour3" aria-label="Retour">
+            <i class="fa-solid fa-arrow-left"></i>
+          </button>
+          <p class="step-title">Créez votre code PIN</p>
+        </div>
+        <p class="step-subtitle">Ce code vous servira à vous connecter</p>
+
+        <div class="pin-group">
+          <input type="text" class="pin-box" maxlength="1" inputmode="numeric" data-index="0">
+          <input type="text" class="pin-box" maxlength="1" inputmode="numeric" data-index="1">
+          <input type="text" class="pin-box" maxlength="1" inputmode="numeric" data-index="2">
+          <input type="text" class="pin-box" maxlength="1" inputmode="numeric" data-index="3">
+        </div>
+
+        <p class="message erreur" id="messageErreur3"></p>
+        <p class="message succes" id="messageSucces"></p>
+
+        <button type="submit" class="btn-confirm" id="btnSubmit">Créer mon compte</button>
+      </div>
+
+    </form>
+  </div>
+
+  <script>
+    const API_INFO_TOKEN   = '/api/auth/token';               // GET  /:token
+    const API_VERIF_NUMERO = '/api/auth/verifier-numero';     // GET  ?numero=...
+    const API_INSCRIPTION  = '/api/auth/inscription';         // POST { token, nom, prenom, numero, code_pin }
+
+    // Le token vient toujours de l'URL du lien reçu par email.
+    const paramsUrl = new URLSearchParams(window.location.search);
+    const token = paramsUrl.get('token');
+
+    const card = document.getElementById('card');
+    const titrePrincipal = document.getElementById('titrePrincipal');
+    const sousTitrePrincipal = document.getElementById('sousTitrePrincipal');
+    const messageLienInvalide = document.getElementById('messageLienInvalide');
+    const formulaire = document.getElementById('formInscription');
+
+    const etape1 = document.getElementById('etape1');
+    const etape3 = document.getElementById('etape3');
+
+    function afficherTitrePrincipal(visible) {
+      titrePrincipal.style.display = visible ? '' : 'none';
+      sousTitrePrincipal.style.display = visible ? '' : 'none';
+    }
+
+    const messageErreur1 = document.getElementById('messageErreur1');
+    const messageErreur3 = document.getElementById('messageErreur3');
+    const messageSucces = document.getElementById('messageSucces');
+    const statutNumero = document.getElementById('statutNumero');
+
+    const inputNumero = document.getElementById('numero');
+
+    // ==========================================================
+    // Vérification automatique (sans bouton) de la disponibilité du numéro
+    // ==========================================================
+    let numeroValide = true; // true tant qu'aucun conflit détecté (vide ou incomplet = considéré ok pour l'instant)
+    let debounceNumero;
+
+    function afficherStatutNumero(classe, texte) {
+      statutNumero.className = 'champ-statut visible ' + classe;
+      statutNumero.textContent = texte;
+    }
+
+    function cacherStatutNumero() {
+      statutNumero.className = 'champ-statut';
+      statutNumero.textContent = '';
+    }
+
+    inputNumero.addEventListener('input', () => {
+      inputNumero.value = inputNumero.value.replace(/\D/g, '').slice(0, 10);
+      clearTimeout(debounceNumero);
+
+      const numero = inputNumero.value.trim();
+
+      if (numero.length === 0) {
+        numeroValide = true;
+        cacherStatutNumero();
+        return;
+      }
+
+      if (numero.length !== 10) {
+        numeroValide = true; // incomplet : pas encore vérifiable, la validation de longueur se fait à "Suivant"
+        cacherStatutNumero();
+        return;
+      }
+
+      afficherStatutNumero('chargement', 'Vérification du numéro...');
+
+      debounceNumero = setTimeout(async () => {
+        try {
+          const res = await fetch(`${API_VERIF_NUMERO}?numero=${encodeURIComponent('+261' + numero)}`);
+          const data = await res.json();
+
+          if (!res.ok) {
+            cacherStatutNumero();
+            return;
+          }
+
+          if (data.disponible) {
+            numeroValide = true;
+            afficherStatutNumero('ok', 'Numéro disponible.');
+          } else {
+            numeroValide = false;
+            afficherStatutNumero('ko', 'Ce numéro est déjà utilisé par un autre compte.');
+          }
+        } catch (err) {
+          // en cas d'échec réseau, on laisse la vérification finale au serveur lors de la création du compte
+          cacherStatutNumero();
+        }
+      }, 500);
+    });
+
+    function activerCasesChiffres(boxes) {
+      boxes.forEach((box, i) => {
+        box.addEventListener('input', () => {
+          box.value = box.value.replace(/\D/g, '').slice(0, 1);
+          if (box.value && i < boxes.length - 1) {
+            boxes[i + 1].focus();
+          }
+        });
+
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && i > 0) {
+            boxes[i - 1].focus();
+          }
+        });
+
+        box.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, boxes.length);
+          digits.split('').forEach((d, idx) => {
+            if (boxes[idx]) boxes[idx].value = d;
+          });
+          const next = boxes[Math.min(digits.length, boxes.length - 1)];
+          if (next) next.focus();
+        });
+      });
+    }
+
+    const pinBoxes = Array.from(document.querySelectorAll('.pin-box'));
+    activerCasesChiffres(pinBoxes);
+
+    function getCode(boxes) {
+      return boxes.map(b => b.value).join('');
+    }
+
+    function afficherLienInvalide(message) {
+      card.querySelectorAll('.icon-circle, h1, .subtitle, #formInscription').forEach(el => el.style.display = 'none');
+      messageLienInvalide.textContent = message;
+      messageLienInvalide.classList.add('visible');
+    }
+
+    // ==========================================================
+    // Vérification du lien au chargement de la page
+    // ==========================================================
+    (async function initialiser() {
+      if (!token) {
+        afficherLienInvalide("Ce lien d'inscription est invalide.");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_INFO_TOKEN}/${token}`);
+        const data = await res.json();
+
+        if (!res.ok) {
+          afficherLienInvalide(data.erreur || "Ce lien d'inscription est invalide ou a expiré.");
+          return;
+        }
+
+        document.getElementById('emailAffiche1').value = data.email;
+
+        etape1.classList.remove('hidden');
+      } catch (err) {
+        afficherLienInvalide('Impossible de contacter le serveur.');
+      }
+    })();
+
+    function retournerEtape1() {
+      etape1.classList.remove('hidden');
+      etape3.classList.add('hidden');
+
+      afficherTitrePrincipal(true);
+
+      messageErreur3.classList.remove('visible');
+      messageSucces.classList.remove('visible');
+
+      pinBoxes.forEach(b => b.value = '');
+    }
+
+    // ETAPE 1 -> ETAPE 2 (PIN) : validation des infos, puis passage direct
+    const btnSuivant = document.getElementById('btnSuivant');
+    btnSuivant.addEventListener('click', () => {
+      messageErreur1.classList.remove('visible');
+
+      const nom = document.getElementById('nom').value.trim();
+      const prenom = document.getElementById('prenom').value.trim();
+      const numero = inputNumero.value.trim();
+
+      if (!nom || !prenom) {
+        messageErreur1.textContent = 'Veuillez remplir tous les champs obligatoires.';
+        messageErreur1.classList.add('visible');
+        return;
+      }
+      if (numero && numero.length !== 10) {
+        messageErreur1.textContent = 'Le numéro doit contenir 10 chiffres.';
+        messageErreur1.classList.add('visible');
+        return;
+      }
+      if (!numeroValide) {
+        messageErreur1.textContent = 'Veuillez utiliser un autre numéro.';
+        messageErreur1.classList.add('visible');
+        return;
+      }
+
+      etape1.classList.add('hidden');
+      etape3.classList.remove('hidden');
+      afficherTitrePrincipal(false);
+      pinBoxes[0].focus();
+    });
+
+    document.getElementById('btnRetour3').addEventListener('click', retournerEtape1);
+
+    formulaire.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      messageErreur3.classList.remove('visible');
+      messageSucces.classList.remove('visible');
+
+      const btn = document.getElementById('btnSubmit');
+
+      const donnees = {
+        token,
+        nom: document.getElementById('nom').value.trim(),
+        prenom: document.getElementById('prenom').value.trim(),
+        numero: inputNumero.value ? '+261' + inputNumero.value : '',
+        code_pin: getCode(pinBoxes),
+      };
+
+      if (donnees.code_pin.length < 4) {
+        messageErreur3.textContent = 'Veuillez remplir les 4 chiffres du code PIN.';
+        messageErreur3.classList.add('visible');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Création en cours...';
+
+      try {
+        const res = await fetch(API_INSCRIPTION, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(donnees),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          messageErreur3.textContent = data.erreur || 'Une erreur est survenue.';
+          messageErreur3.classList.add('visible');
+          btn.disabled = false;
+          btn.textContent = 'Créer mon compte';
+          return;
+        }
+
+        messageSucces.textContent = "Compte créé avec succès ! Ouvrez l'application SJM sur votre téléphone pour vous connecter.";
+        messageSucces.classList.add('visible');
+        formulaire.querySelectorAll('input, button').forEach(el => el.disabled = true);
+        document.querySelector('#etape3 .step-header').style.display = 'none';
+      } catch (err) {
+        messageErreur3.textContent = 'Impossible de contacter le serveur.';
+        messageErreur3.classList.add('visible');
+        btn.disabled = false;
+        btn.textContent = 'Créer mon compte';
+      }
+    });
+  </script>
+</body>
+</html>

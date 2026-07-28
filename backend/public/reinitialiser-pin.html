@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Réinitialiser votre PIN — Application Chants</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <style>
+    :root {
+      --bg-cream: #EEEDF0;
+      --navy: #201F3E;
+      --white: #FFFFFF;
+      --line: #E2DFD0;
+      --gray-text: #7A7A78;
+      --green: #2fbe87;
+      --green-dark: #24A874;
+      --red: #DC4B3F;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--white);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .icon-circle {
+      color: black;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      align-self: center;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-family: 'Baloo 2', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: black;
+      text-align: center;
+    }
+
+    .subtitle {
+      font-size: 10px;
+      color: var(--gray-text);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .subtitle strong {
+      color: var(--navy);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: black;
+    }
+
+    input {
+      border: none;
+      border-radius: 4px;
+      padding: 9px 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 12px;
+      color: var(--navy);
+      background: var(--bg-cream);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:read-only {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .email-group input {
+      width: 100%;
+    }
+
+    .pin-group {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 8px 0 4px;
+    }
+
+    .pin-box {
+      width: 48px;
+      height: 48px;
+      flex: none;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 0;
+    }
+
+    .step {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step.hidden {
+      display: none;
+    }
+
+    .message {
+      font-size: 12px;
+      padding: 10px 14px;
+      border-radius: 4px;
+      display: none;
+    }
+
+    .message.visible {
+      display: block;
+    }
+
+    .message.erreur {
+      background: rgba(220, 75, 63, 0.1);
+      color: var(--red);
+    }
+
+    .message.succes {
+      background: rgba(47, 190, 134, 0.12);
+      color: var(--green-dark);
+    }
+
+    /* Message de succès spécial avec icône de téléphone */
+    .message.succes.avec-telephone {
+      text-align: center;
+      padding: 20px 14px;
+    }
+
+    .message.succes.avec-telephone .telephone-icon {
+      font-size: 32px;
+      color: var(--green);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .message.succes.avec-telephone .message-titre {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    .message.succes.avec-telephone .message-texte {
+      font-size: 12px;
+      color: var(--gray-text);
+      line-height: 1.5;
+    }
+
+    button.btn-confirm {
+      border: none;
+      border-radius: 30px;
+      padding: 9px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 8px;
+      color: #fff;
+      background: rgb(43, 145, 82);
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    button.btn-confirm:hover {
+      background: var(--green-dark);
+      transform: translateY(-1px);
+    }
+
+    button.btn-confirm:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .spinner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--gray-text);
+      font-size: 12px;
+      padding: 20px 0;
+    }
+
+    .btn-retour {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      flex: none;
+    }
+
+    .btn-retour:hover {
+      color: var(--green-dark);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .step-title {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: black;
+      flex: 1;
+      margin: 0;
+    }
+
+    .step-subtitle {
+      text-align: center;
+      font-size: 11px;
+      color: var(--gray-text);
+      margin-bottom: 10px;
+    }
+
+    /* Cacher le formulaire après succès */
+    .form-cache {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card" id="card">
+    <div class="icon-circle" id="iconCircle"><i class="fa-solid fa-key"></i></div>
+    <h1>Réinitialiser votre PIN</h1>
+    <p class="subtitle">Choisissez un nouveau code PIN.</p>
+
+    <div class="spinner" id="chargement"><i class="fa-solid fa-circle-notch fa-spin"></i> Vérification du lien...</div>
+    <p class="message erreur" id="messageErreurGlobal"></p>
+
+    <!-- Étape 1 : email (lecture seule) + nouveau PIN -->
+    <form id="formReset" class="step hidden" style="display:none; gap:14px;">
+      <div class="form-group email-group">
+        <label for="email">Compte concerné</label>
+        <input type="email" id="email" readonly>
+      </div>
+
+      <div class="form-group">
+        <label>Nouveau code PIN</label>
+        <div class="pin-group">
+          <input type="text" class="pin-box" maxlength="1" inputmode="numeric" data-index="0">
+          <input type="text" class="pin-box" maxlength="1" inputmode="numeric" data-index="1">
+          <input type="text" class="pin-box" maxlength="1" inputmode="numeric" data-index="2">
+          <input type="text" class="pin-box" maxlength="1" inputmode="numeric" data-index="3">
+        </div>
+      </div>
+
+      <p class="message erreur" id="messageErreur"></p>
+      <p class="message succes" id="messageSucces"></p>
+
+      <button type="submit" class="btn-confirm" id="btnSubmit">Valider</button>
+    </form>
+
+    <!-- Message de succès avec invitation à ouvrir l'application -->
+    <div id="succesTelephone" style="display:none; text-align:center; padding: 20px 0;">
+      <div style="font-size: 48px; color: var(--green); margin-bottom: 16px;">
+        <i class="fa-solid fa-circle-check"></i>
+      </div>
+      <h2 style="font-family: 'Baloo 2', sans-serif; font-size: 20px; color: var(--navy); margin-bottom: 8px;">
+        PIN réinitialisé !
+      </h2>
+      <p style="font-size: 13px; color: var(--gray-text); line-height: 1.6; max-width: 260px; margin: 0 auto;">
+        <i class="fa-solid fa-mobile-screen-button" style="font-size: 18px; color: var(--green); display: block; margin-bottom: 10px;"></i>
+        Ouvrez l'application <strong>Chants</strong> sur votre téléphone.
+      </p>
+      <div style="margin-top: 20px; display: flex; gap: 8px; justify-content: center;">
+        <span style="display: inline-block; background: var(--bg-cream); padding: 6px 14px; border-radius: 20px; font-size: 10px; color: var(--gray-text);">
+          <i class="fa-brands fa-android"></i> Android
+        </span>
+        <span style="display: inline-block; background: var(--bg-cream); padding: 6px 14px; border-radius: 20px; font-size: 10px; color: var(--gray-text);">
+          <i class="fa-brands fa-apple"></i> iOS
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+
+    const chargement = document.getElementById('chargement');
+    const formulaire = document.getElementById('formReset');
+    const messageErreurGlobal = document.getElementById('messageErreurGlobal');
+    const messageErreur = document.getElementById('messageErreur');
+    const messageSucces = document.getElementById('messageSucces');
+    const succesTelephone = document.getElementById('succesTelephone');
+    const card = document.getElementById('card');
+
+    function afficherErreurGlobale(texte) {
+      chargement.style.display = 'none';
+      messageErreurGlobal.textContent = texte;
+      messageErreurGlobal.classList.add('visible');
+    }
+
+    // --- Gestion des cases PIN (copié depuis le design "inscription") ---
+    function activerCasesChiffres(boxes) {
+      boxes.forEach((box, i) => {
+        box.addEventListener('input', () => {
+          box.value = box.value.replace(/\D/g, '').slice(0, 1);
+          if (box.value && i < boxes.length - 1) {
+            boxes[i + 1].focus();
+          }
+        });
+
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !box.value && i > 0) {
+            boxes[i - 1].focus();
+          }
+        });
+
+        box.addEventListener('paste', (e) => {
+          e.preventDefault();
+          const digits = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, boxes.length);
+          digits.split('').forEach((d, idx) => {
+            if (boxes[idx]) boxes[idx].value = d;
+          });
+          const next = boxes[Math.min(digits.length, boxes.length - 1)];
+          if (next) next.focus();
+        });
+      });
+    }
+
+    const pinBoxes = Array.from(document.querySelectorAll('.pin-box'));
+    activerCasesChiffres(pinBoxes);
+
+    function getCode(boxes) {
+      return boxes.map(b => b.value).join('');
+    }
+
+    // --- Vérification du token ---
+    (async function verifierToken() {
+      if (!token) {
+        afficherErreurGlobale('Lien invalide : aucun code de réinitialisation trouvé.');
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/token/' + encodeURIComponent(token));
+        const data = await res.json();
+
+        if (!res.ok) {
+          afficherErreurGlobale(data.erreur || 'Ce lien est invalide.');
+          return;
+        }
+
+        if (data.type_action !== 'reinitialisation_pin') {
+          afficherErreurGlobale('Ce lien ne correspond pas à une réinitialisation de PIN.');
+          return;
+        }
+
+        document.getElementById('email').value = data.email || '';
+        chargement.style.display = 'none';
+        formulaire.style.display = 'flex';
+        formulaire.classList.remove('hidden');
+      } catch (err) {
+        afficherErreurGlobale('Impossible de contacter le serveur.');
+      }
+    })();
+
+    // --- Soumission du formulaire ---
+    formulaire.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      messageErreur.classList.remove('visible');
+      messageSucces.classList.remove('visible');
+
+      const btn = document.getElementById('btnSubmit');
+      btn.disabled = true;
+      btn.textContent = 'Validation en cours...';
+
+      const code = getCode(pinBoxes);
+
+      if (code.length < 4) {
+        messageErreur.textContent = 'Veuillez remplir les 4 chiffres du code PIN.';
+        messageErreur.classList.add('visible');
+        btn.disabled = false;
+        btn.textContent = 'Valider';
+        return;
+      }
+
+      const body = {
+        token,
+        nouveau_pin: code,
+      };
+
+      try {
+        const res = await fetch('/api/auth/reinitialiser-pin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          messageErreur.textContent = data.erreur || 'Une erreur est survenue.';
+          messageErreur.classList.add('visible');
+          btn.disabled = false;
+          btn.textContent = 'Valider';
+          return;
+        }
+        formulaire.style.setProperty('display', 'none', 'important');
+        document.getElementById('iconCircle').style.display = 'none';
+        document.querySelector('.subtitle').style.display = 'none';
+        document.querySelector('h1').style.display = 'none';
+        
+        
+        // Cacher les messages d'erreur/succès classiques
+        messageSucces.classList.remove('visible');
+        
+        // Afficher le message avec téléphone
+        succesTelephone.style.display = 'block';
+        
+        // Désactiver les inputs
+        formulaire.querySelectorAll('input, button').forEach(el => el.disabled = true);
+
+      } catch (err) {
+        messageErreur.textContent = 'Impossible de contacter le serveur.';
+        messageErreur.classList.add('visible');
+        btn.disabled = false;
+        btn.textContent = 'Valider';
+      }
+    });
+  </script>
+</body>
+</html>

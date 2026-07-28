@@ -1,0 +1,207 @@
+// ============================================
+// Schéma Prisma - Gestion des chansons de chorale
+// ============================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================
+// RÉPERTOIRE
+// ============================================
+
+model Auteur {
+  id_auteur Int @id @default(autoincrement())
+  nom       String
+  prenom    String?
+
+  chansons_auteur      Chant[] @relation("Auteur")
+  chansons_compositeur Chant[] @relation("Compositeur")
+}
+
+model Chant {
+  id_chant   Int      @id @default(autoincrement())
+  titre      String
+  tonalite   String?
+  date_ajout DateTime @default(now())
+
+  id_auteur Int?
+  auteur    Auteur? @relation("Auteur", fields: [id_auteur], references: [id_auteur])
+
+  id_compositeur Int?
+  compositeur    Auteur? @relation("Compositeur", fields: [id_compositeur], references: [id_auteur])
+
+  categories      Chant_Categorie[]
+  paroles         Parole[]
+  fichiers        Fichier[]
+  playlist_chants Playlist_Chant[]
+}
+
+model Categorie {
+  id_categorie   Int    @id @default(autoincrement())
+  nom            String
+  type_categorie String // "Usage", "Genre", "Style", etc.
+
+  chants Chant_Categorie[]
+}
+
+model Chant_Categorie {
+  id_chant     Int
+  id_categorie Int
+
+  chant     Chant     @relation(fields: [id_chant], references: [id_chant], onDelete: Cascade)
+  categorie Categorie @relation(fields: [id_categorie], references: [id_categorie], onDelete: Cascade)
+
+  @@id([id_chant, id_categorie])
+}
+
+enum TypeSection {
+  couplet
+  refrain
+  pont
+}
+
+model Parole {
+  id_parole    Int         @id @default(autoincrement())
+  id_chant     Int
+  chant        Chant       @relation(fields: [id_chant], references: [id_chant], onDelete: Cascade)
+  type_section TypeSection
+  numero_ordre Int
+  texte        String
+}
+
+enum TypeFichier {
+  partition_solfege
+  vocal
+  playback
+  parole_texte
+}
+
+enum Pupitre {
+  soprano
+  alto
+  tenor
+  basse
+  toutes_voix
+}
+
+model Fichier {
+  id_fichier    Int         @id @default(autoincrement())
+  id_chant      Int
+  chant         Chant       @relation(fields: [id_chant], references: [id_chant], onDelete: Cascade)
+  type_fichier  TypeFichier
+  pupitre       Pupitre? // pertinent surtout pour partition_solfege
+  nom_fichier   String
+  chemin_ou_url String
+  date_upload   DateTime    @default(now())
+
+  playlist_chants Playlist_Chant[]
+}
+
+// ============================================
+// PLAYLISTS
+// ============================================
+
+model Playlist {
+  id_playlist        Int       @id @default(autoincrement())
+  nom                String
+  type_evenement     String? // texte libre, saisi par l'utilisateur
+  date_evenement     DateTime?
+  date_creation      DateTime  @default(now())
+
+  // Hiérarchie infinie (auto-référence)
+  id_playlist_parent Int?
+  parent             Playlist?  @relation("PlaylistHierarchie", fields: [id_playlist_parent], references: [id_playlist])
+  enfants            Playlist[] @relation("PlaylistHierarchie")
+
+  // Créateur (chef uniquement)
+  id_createur Int
+  createur    Utilisateur @relation(fields: [id_createur], references: [id_utilisateur])
+
+  chants Playlist_Chant[]
+}
+
+model Playlist_Chant {
+  id_playlist_chant Int @id @default(autoincrement())
+
+  id_playlist Int
+  playlist    Playlist @relation(fields: [id_playlist], references: [id_playlist], onDelete: Cascade)
+
+  id_chant Int
+  chant    Chant @relation(fields: [id_chant], references: [id_chant], onDelete: Cascade)
+
+  ordre_passage Int
+
+  id_fichier Int
+  fichier    Fichier @relation(fields: [id_fichier], references: [id_fichier])
+
+  @@unique([id_playlist, id_chant]) // un chant ne peut pas se répéter dans la même playlist
+}
+
+// ============================================
+// UTILISATEURS & SÉCURITÉ
+// ============================================
+
+model Role {
+  id_role  Int    @id @default(autoincrement())
+  nom_role String @unique // "Chef", etc.
+
+  utilisateurs Utilisateur[]
+}
+
+enum StatutCompte {
+  actif
+  desactive
+}
+
+model Utilisateur {
+  id_utilisateur Int          @id @default(autoincrement())
+  nom            String
+  prenom         String
+  numero         String?      @unique
+  email          String       @unique
+  code_pin       String // haché (bcrypt/argon2), jamais en clair
+  date_creation  DateTime     @default(now())
+  statut_compte  StatutCompte @default(actif)
+
+  id_role Int
+  role    Role @relation(fields: [id_role], references: [id_role])
+
+  playlists_creees Playlist[]
+
+  tokens_recus Token_Action[] @relation("TokenUtilisateur")
+  tokens_crees Token_Action[] @relation("TokenCreateur")
+}
+
+enum TypeAction {
+  invitation
+  reinitialisation_pin
+}
+
+enum StatutToken {
+  en_attente
+  utilisee
+  expiree
+}
+model Token_Action {
+  id_token    Int        @id @default(autoincrement())
+  token       String     @unique
+  type_action TypeAction
+
+  id_utilisateur Int?
+  utilisateur    Utilisateur? @relation("TokenUtilisateur", fields: [id_utilisateur], references: [id_utilisateur])
+
+  email_destinataire String?
+
+  id_utilisateur_createur Int?
+  utilisateur_createur    Utilisateur? @relation("TokenCreateur", fields: [id_utilisateur_createur], references: [id_utilisateur])
+
+  date_creation   DateTime    @default(now())
+  date_expiration DateTime
+  statut          StatutToken @default(en_attente)
+}
